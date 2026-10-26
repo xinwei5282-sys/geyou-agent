@@ -1,3 +1,4 @@
+import {Flower2,ChevronRight} from 'lucide-react';
 import {useLayoutEffect,useRef,useState,type ReactNode} from 'react';
 import type {Notice} from './types';
 import {buildAmapSearchUrl} from './noticeNavigation';
@@ -10,7 +11,7 @@ export function NoticeTemplate({notice,phone,region,onContact,onWreath}:{notice:
   <div className="notice-design-person"><h2>{notice.name||'姓名待确认'}</h2>{notice.age&&<p>享年 {notice.age} 岁</p>}</div>
   <div className="notice-design-copy">{notice.text.split(/\n+/).filter(Boolean).map((paragraph,index)=><p key={index}>{paragraph}</p>)}</div>
   <dl className="notice-design-arrangements"><div><dt>告别时间</dt><dd>{notice.ceremonyDate.replace('T',' ')||'待家属确认'}</dd></div><div><dt>告别地点</dt><dd className="notice-location-inline"><span>{notice.location||'待家属确认'}</span>{notice.location.trim()&&<a className="notice-navigation-link" href={buildAmapSearchUrl(notice.location,region||'')} target="_blank" rel="noopener noreferrer">导航前往</a>}</dd></div></dl>
-  <footer className="notice-design-footer"><span>深切缅怀 · 永存思念</span>{phone&&<div><small>服务电话</small>{onContact?<button onClick={onContact}>{phone}</button>:<strong>{phone}</strong>}</div>}{onWreath&&<button type="button" className="notice-wreath-entry" onClick={onWreath}>购买花圈</button>}</footer>
+  <footer className="notice-design-footer"><span>深切缅怀 · 永存思念</span>{phone&&<div><small>服务电话</small>{onContact?<button onClick={onContact}>{phone}</button>:<strong>{phone}</strong>}</div>}{onWreath&&<button type="button" className="notice-wreath-entry" onClick={onWreath}><Flower2 size={22} strokeWidth={1.4} aria-hidden="true"/><span>敬献花圈</span><ChevronRight size={17} strokeWidth={1.5} aria-hidden="true"/></button>}</footer>
  </article>;
 }
 

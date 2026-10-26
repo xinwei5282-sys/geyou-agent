@@ -1,7 +1,6 @@
+import {NoticeWreathPage,useNoticeWreathPage} from './NoticeWreathPage';
 import {AgentEmptyState} from './AgentEmptyState';
 import {noticeServicePhone} from './noticeContact';
-import {NoticeWreathProducts} from './NoticeWreathProducts';
-import {NoticeWreathContact} from './NoticeWreathContact';
 import { syncNoticeWorkflow } from './serviceAutomation';
 import { LinkedRestorationPage } from './MemorialPages';
 import { bindNotice, canAccessNotice, validateNoticeBinding, archiveNoticePortrait, selectNoticeCustomer, ensureNoticeSubject, selectedPortrait } from './memorialModel';
@@ -208,14 +207,14 @@ function NoticeEditor({ state, update, context, notify, navigate, notice, setNot
 
 export function PublicNoticePage({ state, noticeId, update, context, notify }: PageProps & { noticeId: string }) {
   const notice = state.notices.find(n => n.id === noticeId && isPublicNotice(state,n));
-  const [wreathOpen,setWreathOpen]=useState(false);
-  const [wreathName,setWreathName]=useState('');
+  const wreathPage=useNoticeWreathPage();
   const agency = notice ? state.agencies.find(a => a.id === notice.agencyId) : undefined;
   useEffect(() => { if (!notice || state.visits.some(v => v.noticeId === notice.id && v.type === '浏览')) return; update(s => ({ ...s, visits: [...s.visits, { id: `visit-${Date.now()}`, agencyId: notice.agencyId, noticeId: notice.id, type: '浏览', at: new Date().toISOString() }] })); }, [notice?.id, state.visits, update]);
   const visit = () => { if (!notice) return; update(s => ({ ...s, visits: [...s.visits, { id: `visit-${Date.now()}`, agencyId: notice.agencyId, noticeId: notice.id, type: '拨号', at: new Date().toISOString() }] })); notify('这是示例联系入口，不会真实外呼；已记录联系意向'); };
   const share = async () => { if (!notice) return; try { await navigator.clipboard.writeText(`${location.origin}${location.pathname}#/notice/${noticeId}`); notify('公开链接已复制；仅当前浏览器示例数据可见'); } catch { notify('复制失败，请复制地址栏链接'); } };
   if (!notice || !agency) return <div className="ct-public invalid-public"><img className="invalid-illustration" src="/reference-art/invalid-illustration-source.png" alt="内容暂不可查看"/><h1>内容暂不可查看</h1><p>该内容可能已撤回或更新，<br/>请通过原分享渠道联系服务人员。</p></div>;
-  return <div className={`ct-page ct-public notice-template-${notice.template || 'simple'}`}><div className="section-head"><button className="text-btn" onClick={share}>复制分享链接</button></div><NoticeScreen footer={<NoticeWreathProducts state={state} agencyId={agency.id} onBuy={product=>{setWreathName(product.name);setWreathOpen(true)}}/>}><NoticeTemplate notice={notice} phone={noticeServicePhone(state,notice)} region={agency.region} onContact={visit}/></NoticeScreen>{wreathOpen&&<BottomSheet title="购买花圈" onClose={()=>setWreathOpen(false)} className="notice-wreath-sheet"><NoticeWreathContact productName={wreathName} qr={agency.qr} phone={state.staff.find(st=>st.id===state.customers.find(c=>c.id===notice.customerId)?.ownerId&&st.agencyId===agency.id&&st.enabled)?.phone||agency.phone}/></BottomSheet>}</div>;
+  if(wreathPage.open)return <NoticeWreathPage state={state} agencyId={agency.id} qr={agency.qr} phone={state.staff.find(st=>st.id===state.customers.find(c=>c.id===notice.customerId)?.ownerId&&st.agencyId===agency.id&&st.enabled)?.phone||agency.phone} onBack={wreathPage.back}/>;
+  return <div className={`ct-page ct-public notice-template-${notice.template || 'simple'}`}><div className="section-head"><button className="text-btn" onClick={share}>复制分享链接</button></div><NoticeScreen><NoticeTemplate notice={notice} phone={noticeServicePhone(state,notice)} region={agency.region} onContact={visit} onWreath={wreathPage.enter}/></NoticeScreen></div>;
 }
 function ProductCard({ product }: { product: Product; key?: string }) { return <div className="ct-product"><div className="ct-product-icon">{product.name.slice(0, 1)}</div><div><strong>{product.name}</strong><div className="muted">{product.description || product.unit} · {money(product.price)}</div></div></div>; }
 

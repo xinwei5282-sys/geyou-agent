@@ -1,0 +1,33 @@
+import {createServer} from 'vite';
+import {createElement} from 'react';
+import {renderToStaticMarkup} from 'react-dom/server';
+import assert from 'node:assert/strict';
+const server=await createServer({configFile:false,optimizeDeps:{noDiscovery:true,entries:[]},root:new URL('..',import.meta.url).pathname,server:{middlewareMode:true},esbuild:{jsx:'automatic'}});
+try{
+ const {NoticePreviewPage}=await server.ssrLoadModule('/src/geyou/NoticePreviewPage.tsx');
+ const {useNoticeWreathPage,NoticeWreathPage}=await server.ssrLoadModule('/src/geyou/NoticeWreathPage.tsx');
+ const {AgentServiceWorkspace}=await server.ssrLoadModule('/src/geyou/AgentServiceWorkspace.tsx');
+ const {PublicNoticePage}=await server.ssrLoadModule('/src/geyou/ContentTools.tsx');
+ const {seedState}=await server.ssrLoadModule('/src/geyou/model.ts');
+ const {saveNoticePreview}=await server.ssrLoadModule('/src/geyou/noticePreview.ts');
+ const state=seedState(),previewId='00000000-0000-0000-0000-000000000001',values=new Map();
+ globalThis.localStorage={getItem:k=>values.get(k)||null,setItem:(k,v)=>values.set(k,v)};
+ const notice=state.notices[0];saveNoticePreview(localStorage,previewId,notice,'');
+ let wentBack=false;globalThis.history={back:()=>{wentBack=true}};
+ globalThis.location={hash:'#/notice-preview/'+previewId,replace(value){this.hash=value}};
+ const render=()=>renderToStaticMarkup(createElement(NoticePreviewPage,{previewId,state}));
+ const main=render();assert.ok(main.includes('敬献花圈'));assert.ok(main.includes('讣告模板'));assert.ok(!main.includes('素白追思花圈'));assert.ok(!main.includes('notice-wreath-grid'));
+ let route;function Controls(){route=useNoticeWreathPage();return null}renderToStaticMarkup(createElement(Controls));route.enter();assert.equal(location.hash,'#/notice-preview/'+previewId+'/wreaths');
+ const shop=render();assert.ok(shop.includes('返回讣告'));assert.ok(shop.includes('素白追思花圈'));assert.ok(shop.includes('购买素白追思花圈'));assert.ok(!shop.includes('讣告模板'));assert.ok(!shop.includes('左右滑动查看更多'));assert.ok(!shop.includes('淳安素雅礼盒'));
+ route.back();assert.ok(wentBack);renderToStaticMarkup(createElement(Controls));route.back();assert.equal(location.hash,'#/notice-preview/'+previewId);
+ state.customers[0].deceased=[{id:'test-person',name:notice.name,service:{phase:'治丧筹备',dates:{farewell:notice.ceremonyDate.slice(0,10)},tasks:[]}}];
+ state.notices[0]={...notice,customerId:state.customers[0].id,deceasedId:'test-person',status:'已发布',familyConfirmedAt:'test',familyConfirmedBy:state.staff[0].id};
+ location.hash='#/agent/notice-preview/'+previewId+'/wreaths';
+ const agentPreview=renderToStaticMarkup(createElement(AgentServiceWorkspace,{state,route:'/agent/notice-preview/'+previewId+'/wreaths',kind:'notice',toast:'',context:{staff:state.staff[0]},update:()=>{},notify:()=>{},navigate:()=>{}}));assert.ok(agentPreview.includes('购买素白追思花圈'));assert.ok(!agentPreview.includes('预览已失效'));
+ const publicRender=()=>renderToStaticMarkup(createElement(PublicNoticePage,{state,noticeId:notice.id,update:()=>{},context:{},notify:()=>{},navigate:()=>{}}));
+ location.hash='#/notice/'+notice.id;assert.ok(publicRender().includes('讣告模板'));assert.ok(!publicRender().includes('notice-wreath-grid'));
+ location.hash+='/wreaths';assert.ok(publicRender().includes('购买素白追思花圈'));
+ state.notices[0].status='已撤回';assert.ok(publicRender().includes('内容暂不可查看'));assert.ok(!publicRender().includes('购买素白追思花圈'));
+ const empty=renderToStaticMarkup(createElement(NoticeWreathPage,{state,agencyId:'nonexistent',onBack:()=>{}}));assert.ok(empty.includes('暂无在售花圈'));assert.ok(empty.includes('返回讣告'));
+ console.log('PASS: notice entry only; separate catalog, agency filtering, enter/back, direct refresh and empty state');
+}finally{await server.close()}
