@@ -32,7 +32,26 @@ function AgentWorkspace(){
  const state=signedIn?{...stored,session:{agencyId:signedIn.agencyId,staffId:signedIn.id}}:stored;
  const update=useCallback((change:(s:AppState)=>AppState)=>{try{const next=persistStateUpdate(localStorage,STORAGE,stateRef.current,change);stateRef.current=next;setStored(next);setStorageError(false)}catch{setStorageError(true)}},[]);
  const notify=useCallback((text:string)=>{setToast(text);if(timer.current)clearTimeout(timer.current);timer.current=setTimeout(()=>setToast(''),2400)},[]);
- const navigate=(path:string)=>{location.hash=agentRoute(path)};
+ const navigate=(path:string)=>{
+  const next=agentRoute(path);
+  const current=agentRoute(location.hash.slice(1));
+  const customers='/agent/customers', statistics='/agent/customer-statistics';
+  // 统计页从客户列表打开时，返回应消费这条历史记录。
+  if(current===customers&&next===statistics){
+   history.pushState({customerStatisticsFromList:true},'', '#'+next);
+   setRoute(next);
+   return;
+  }
+  if(current===statistics&&next===customers){
+   if(history.state?.customerStatisticsFromList===true)history.back();
+   else {
+    history.replaceState(null,'','#'+next);
+    setRoute(next);
+   }
+   return;
+  }
+  location.hash=next;
+ };
  useEffect(()=>{const sync=()=>{const next=agentRoute(location.hash.slice(1));if(location.hash!=='#'+next)location.replace('#'+next);setRoute(next)};sync();window.addEventListener('hashchange',sync);return()=>window.removeEventListener('hashchange',sync)},[]);
  useEffect(()=>{const sync=(e:StorageEvent)=>{if(e.key===STORAGE&&e.newValue)setStored(load())};window.addEventListener('storage',sync);return()=>window.removeEventListener('storage',sync)},[]);
  useEffect(()=>{if(login&&!signedIn){sessionStorage.removeItem(SESSION_KEY);setLogin(null)}},[login,signedIn]);

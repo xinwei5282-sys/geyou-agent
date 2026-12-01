@@ -19,4 +19,4 @@
 .customer-statistics-card th:first-child{text-align:left}
 .customer-statistics-card thead{color:#71624c}
 .customer-statistics-card .customer-statistics-confirmed{color:#224f3d;font-weight:700;font-size:15px}
-.agent-app .agent-top>.customer-statistics-back{left:20px;right:auto}
+.agent-app.agent-refined .agent-top>.agent-icon.customer-statistics-back{left:20px;right:auto;width:44px;height:44px;padding:0;justify-content:center;align-items:center}
