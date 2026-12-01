@@ -4,8 +4,8 @@
 .customer-statistics-card p{margin:8px 0 0;color:#71624c;font-size:13px}
 .customer-statistics-heading,.customer-statistics-filter{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .customer-statistics-heading button{min-height:44px;border:0;background:none;color:#795a34;padding:0 3px;font-size:13px}
-.customer-statistics-filter{font-size:14px}
-.customer-statistics-filter select{min-height:44px;padding:0 8px;background:#fffdf9;color:inherit;border:1px solid var(--a-line,#e9e1d6);border-radius:8px;font:inherit}
+.customer-statistics-filter{font-size:14px;white-space:nowrap}
+.customer-statistics-filter select{flex:0 1 160px;width:auto;min-width:0;min-height:44px;padding:0 8px;background:#fffdf9;color:inherit;border:1px solid var(--a-line,#e9e1d6);border-radius:8px;font:inherit}
 .customer-statistics-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:5px 0 0}
 .customer-statistics-metrics>div{padding-inline:8px;border-left:1px solid var(--a-line,#e9e1d6)}
 .customer-statistics-metrics>div:first-child{border:0;padding-left:0}
@@ -19,3 +19,4 @@
 .customer-statistics-card th:first-child{text-align:left}
 .customer-statistics-card thead{color:#71624c}
 .customer-statistics-card .customer-statistics-confirmed{color:#224f3d;font-weight:700;font-size:15px}
+.agent-app .agent-top>.customer-statistics-back{left:20px;right:auto}
