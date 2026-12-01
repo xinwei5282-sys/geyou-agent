@@ -1,0 +1,21 @@
+.customer-statistics{display:grid;gap:12px;margin:12px 0 0}
+.customer-statistics-card{padding:12px 14px;background:#fffdf9;border:1px solid var(--a-line,#e9e1d6);border-radius:13px;min-width:0}
+.customer-statistics-card h2{margin:0;font-size:16px}
+.customer-statistics-card p{margin:8px 0 0;color:#71624c;font-size:13px}
+.customer-statistics-heading,.customer-statistics-filter{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.customer-statistics-heading button{min-height:44px;border:0;background:none;color:#795a34;padding:0 3px;font-size:13px}
+.customer-statistics-filter{font-size:14px}
+.customer-statistics-filter select{min-height:44px;padding:0 8px;background:#fffdf9;color:inherit;border:1px solid var(--a-line,#e9e1d6);border-radius:8px;font:inherit}
+.customer-statistics-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:5px 0 0}
+.customer-statistics-metrics>div{padding-inline:8px;border-left:1px solid var(--a-line,#e9e1d6)}
+.customer-statistics-metrics>div:first-child{border:0;padding-left:0}
+.customer-statistics-metrics dt,.customer-statistics-status dt{font-size:13px;color:#71624c}
+.customer-statistics-metrics dd{margin:0;font-weight:700;font-size:23px;color:#224f3d}
+.customer-statistics-status{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;margin:10px 0 0}
+.customer-statistics-status>div{display:flex;justify-content:space-between;gap:5px}
+.customer-statistics-status dd{margin:0;font-size:13px;font-weight:600}
+.customer-statistics-card table{border-collapse:collapse;width:100%;margin-top:8px;font-size:13px;font-variant-numeric:tabular-nums}
+.customer-statistics-card th,.customer-statistics-card td{padding:8px 4px;text-align:right;border-bottom:1px solid var(--a-line,#e9e1d6)}
+.customer-statistics-card th:first-child{text-align:left}
+.customer-statistics-card thead{color:#71624c}
+.customer-statistics-card .customer-statistics-confirmed{color:#224f3d;font-weight:700;font-size:15px}
