@@ -1,3 +1,4 @@
+import {storePicture} from "./storePicture";
 import MerchantOrders from "./MerchantOrders";
 import {House,UsersRound,UserRound} from "lucide-react";
 import type {PageProps} from "./types";
@@ -40,7 +41,7 @@ const total = (lines: Line[]) =>
   money(lines.reduce((sum, l) => sum + l.price * l.qty, 0));
 function picture(p: Product) {
   const src = p.images?.[0] || p.image;
-  if (src) return src.startsWith("/") ? "." + src : src;
+  if (src) return storePicture(src);
   const art =
     p.category === "寿衣"
       ? "clothes"
@@ -185,7 +186,7 @@ export default function Storefront({
   function items(rows: Line[], edit = false) {
     return rows.map((l) => (
       <div className="gs-line" key={l.id}>
-        <img src={l.picture} alt="" />
+        <img src={storePicture(l.picture)} alt="" />
         <div>
           <b>{l.name}</b>
           <div className="gs-row">

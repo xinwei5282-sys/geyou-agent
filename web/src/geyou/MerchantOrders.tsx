@@ -1,3 +1,4 @@
+import {storePicture} from "./storePicture";
 import { useState } from "react";
 import type { ReactNode } from "react";
 import { ChevronDown, Search, ClipboardList } from "lucide-react";
@@ -97,7 +98,7 @@ export default function MerchantOrders({
                 </span>
                 <span className="mo-product">
                   <img
-                    src={o.lines[0].picture || "/reference-art/brand-lotus.png"}
+                    src={storePicture(o.lines[0].picture || "/reference-art/brand-lotus.png")}
                     alt=""
                   />
                   <span>
