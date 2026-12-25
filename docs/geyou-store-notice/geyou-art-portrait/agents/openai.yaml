@@ -1,0 +1,4 @@
+interface:
+  display_name: "格优艺术照"
+  short_description: "用一张照片制作全年龄段写实艺术照，保留拍摄时的年龄、神态和个人特征"
+  default_prompt: "使用 $geyou-art-portrait 将我提供的照片制作成一张「花园时光」写实艺术照。"

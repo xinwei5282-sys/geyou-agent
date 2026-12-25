@@ -1,3 +1,6 @@
+import {Wizard} from './NoticeWizard';
+import {MusicControl} from './NoticeMusic';
+import {Photo,artDisplay} from './NoticeArt';
 import {NoticeWreathPage,useNoticeWreathPage} from './NoticeWreathPage';
 import {AgentEmptyState} from './AgentEmptyState';
 import {noticeServicePhone} from './noticeContact';
@@ -25,7 +28,7 @@ import {prepareNoticePublication,isPublicNotice} from './noticePublication';
 
 const money = (cents: number) => `¥${(cents / 100).toFixed(2)}`;
 function bannerSourceKey(a:Pick<AppState['agencies'][number],'name'|'introduction'|'region'|'logo'>){const source=`${a.name.trim()}\u0000${a.introduction?.trim()||''}\u0000${a.region.trim()}\u0000${a.logo||''}`;let hash=2166136261;for(let i=0;i<source.length;i++)hash=Math.imul(hash^source.charCodeAt(i),16777619);return(hash>>>0).toString(36)}
-const newNotice = (agencyId: string): Notice => ({ id: `notice-${Date.now()}`, agencyId, name: '', age: '', date: '', ceremonyDate: '', location: '', text: '', status: '草稿', createdAt: new Date().toISOString() });
+const newNotice = (agencyId: string): Notice => ({ id: `notice-${Date.now()}`, agencyId, template:'solemn', name: '', age: '', date: '', ceremonyDate: '', location: '', text: '', status: '草稿', createdAt: new Date().toISOString() });
 
 export function ContentPage({ state, update, context, notify, navigate,routeBase='/content',previewBase,localPersistence }: PageProps) {
   const [tab, setTab] = useState<'list' | 'edit' | 'detail'>('list');
@@ -69,6 +72,12 @@ export function ContentPage({ state, update, context, notify, navigate,routeBase
     let saved: Notice = { ...editing,...(previewBase?{serviceStaffId:context.staff.id}:{}), status: nextStatus, familyConfirmedAt:publish&&familyConfirmed?new Date().toISOString():undefined, familyConfirmedBy:publish&&familyConfirmed?context.staff.id:undefined, scheduleReview:publish?undefined:editing.scheduleReview };
     let source = state;
     try {
+      // 未关联时只保存本篇内容，不建客户、写日程或归档照片。
+      const standalone=!!previewBase&&!saved.customerId&&!saved.deceasedId&&!saved.portraitRecordId&&!repair;
+      saved={...saved,independent:standalone};
+      if(standalone){
+        if(!canAccessNotice(source,context.staff,saved))throw Error('无权编辑此讣告');
+      }else{
       const prepared=ensureNoticeSubject(source,context.staff,saved);source=prepared.state;saved=prepared.notice;
       if (!canAccessNotice(source, context.staff, saved)) throw Error('无权编辑此讣告');
       if (publish || editing.customerId || editing.deceasedId || !state.notices.some(n => n.id === editing.id)) {
@@ -80,6 +89,7 @@ export function ContentPage({ state, update, context, notify, navigate,routeBase
           if (!saved.portraitRecordId) throw Error('请先上传遗照');
 
         }
+      }
       }
     } catch (error) { notify((error as Error).message); return; }
     let next = { ...source, notices: source.notices.some(n => n.id === editing.id) ? source.notices.map(n => n.id === editing.id ? saved : n) : [...source.notices, saved] };
@@ -102,7 +112,7 @@ function NoticeDetail({notice,customer,agency,onBack,onEdit,agent}:{agent?:boole
   const ceremony=notice.ceremonyDate?new Date(notice.ceremonyDate):null;
   const ceremonyText=ceremony&&!Number.isNaN(ceremony.getTime())?new Intl.DateTimeFormat('zh-CN',{month:'long',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}).format(ceremony):'待填写';
   const dateText=notice.date?new Intl.DateTimeFormat('zh-CN',{year:'numeric',month:'long',day:'numeric'}).format(new Date(`${notice.date}T00:00:00`)):'待填写';
-  return <><header className="app-page-header notice-ref-detail-heading"><button className="app-back" aria-label="返回讣告列表" onClick={onBack}><ArrowLeft size={22}/></button><div className="notice-ref-detail-title"><div><h1>讣告详情</h1><span className={`notice-ref-header-status status-${notice.status==='已发布'?'published':notice.status==='已撤回'?'withdrawn':'draft'}`}>{notice.status}</span></div><p>愿思念长存，让爱继续</p></div><button className="text-btn notice-ref-edit-link" onClick={onEdit}><Pencil size={18}/>编辑</button></header><div className="notice-ref-detail-body"><section className={`notice-ref-hero ${notice.portrait?'has-portrait':''}`}><div className="notice-ref-hero-art" aria-hidden="true"/>{notice.portrait&&<img className="notice-ref-portrait" src={notice.portrait} alt={`${notice.name||'逝者'}遗照`}/>}<div className="notice-ref-title-block"><strong>讣告</strong><i/><p>斯人已逝　风范长存<br/>永怀于心　思念常在</p></div><div className="notice-ref-name"><h2>{notice.name||'姓名待填写'}</h2><span>享年 {notice.age||'待填写'}{notice.age?' 岁':''}</span></div><p className="notice-ref-copy">{notice.text||'讣告正文待填写。'}</p></section><section className="notice-ref-info-card"><h2>告别仪式信息</h2><div className="notice-ref-info-row"><CalendarDays/><span>告别时间</span><strong>{ceremonyText}</strong></div><div className="notice-ref-info-row"><MapPin/><span>告别地点</span><strong className="notice-location-inline"><span>{notice.location||'待填写'}</span>{notice.location.trim()&&<a className="notice-navigation-link" href={buildAmapSearchUrl(notice.location,agency.region)} target="_blank" rel="noopener noreferrer">导航前往</a>}</strong></div><div className="notice-ref-info-row"><Clock3/><span>离世日期</span><strong>{dateText}</strong></div><div className="notice-ref-info-row"><Phone/><span>服务电话</span><strong>{agency.phone||'待填写'}</strong></div></section><section className="notice-ref-info-card notice-ref-related"><h2>相关信息</h2><div className="notice-ref-info-row"><UserRound/><span>关联客户</span><strong>{customer||'待关联'}</strong></div><div className="notice-ref-info-row"><FileClock/><span>发布状态</span><strong>{notice.status}</strong></div></section>{agent&&<div className="agent-notice-detail-actions"><button className="btn btn-outline" onClick={()=>{const id=crypto.randomUUID();saveNoticePreview(localStorage,id,notice,agency.phone||'');window.open(`${location.pathname}#/agent/notice-preview/${id}`,'_blank','noopener')}}>预览效果</button><button className="btn btn-primary" onClick={onEdit}>编辑讣告</button></div>}</div></>;
+  return <><header className="app-page-header notice-ref-detail-heading"><button className="app-back" aria-label="返回讣告列表" onClick={onBack}><ArrowLeft size={22}/></button><div className="notice-ref-detail-title"><div><h1>讣告详情</h1><span className={`notice-ref-header-status status-${notice.status==='已发布'?'published':notice.status==='已撤回'?'withdrawn':'draft'}`}>{notice.status}</span></div><p>愿思念长存，让爱继续</p></div><button className="text-btn notice-ref-edit-link" onClick={onEdit}><Pencil size={18}/>编辑</button></header><div className="notice-ref-detail-body">{notice.status==='已发布'&&<MusicControl id={notice.musicId}/>}<section className={`notice-ref-hero ${notice.artPhotos?.length||notice.portrait?'has-portrait':''}`}><div className="notice-ref-hero-art" aria-hidden="true"/>{notice.artPhotos?.[0]?<Photo photo={notice.artPhotos[0]} className="notice-ref-portrait"/>:notice.portrait&&<img className="notice-ref-portrait" src={notice.portrait} alt={`${notice.name||'逝者'}遗照`}/>}<div className="notice-ref-title-block"><strong>讣告</strong><i/><p>斯人已逝　风范长存<br/>永怀于心　思念常在</p></div><div className="notice-ref-name"><h2>{notice.name||'姓名待填写'}</h2><span>享年 {notice.age||'待填写'}{notice.age?' 岁':''}</span></div><p className="notice-ref-copy">{notice.text||'讣告正文待填写。'}</p></section>{artDisplay(notice.artPhotos).album}<section className="notice-ref-info-card"><h2>告别仪式信息</h2><div className="notice-ref-info-row"><CalendarDays/><span>告别时间</span><strong>{ceremonyText}</strong></div><div className="notice-ref-info-row"><MapPin/><span>告别地点</span><strong className="notice-location-inline"><span>{notice.location||'待填写'}</span>{notice.location.trim()&&<a className="notice-navigation-link" href={buildAmapSearchUrl(notice.location,agency.region)} target="_blank" rel="noopener noreferrer">导航前往</a>}</strong></div><div className="notice-ref-info-row"><Clock3/><span>离世日期</span><strong>{dateText}</strong></div><div className="notice-ref-info-row"><Phone/><span>服务电话</span><strong>{agency.phone||'待填写'}</strong></div></section><section className="notice-ref-info-card notice-ref-related"><h2>相关信息</h2><div className="notice-ref-info-row"><UserRound/><span>关联客户</span><strong>{customer||'待关联'}</strong></div><div className="notice-ref-info-row"><FileClock/><span>发布状态</span><strong>{notice.status}</strong></div></section>{agent&&<div className="agent-notice-detail-actions"><button className="btn btn-outline" onClick={()=>{const id=crypto.randomUUID();saveNoticePreview(localStorage,id,notice,agency.phone||'');window.open(`${location.pathname}#/agent/notice-preview/${id}`,'_blank','noopener')}}>预览效果</button><button className="btn btn-primary" onClick={onEdit}>编辑讣告</button></div>}</div></>;
 }
 
 function NoticeEditor({ state, update, context, notify, navigate, notice, setNotice, save, back,previewBase }: Pick<PageProps, 'state'|'update'|'context'|'notify'|'navigate'|'previewBase'> & { notice: Notice; setNotice: (n: Notice) => void; save: (publish?: boolean, repair?: boolean, familyConfirmed?:boolean) => void; back: () => void }) {
@@ -166,7 +176,7 @@ function NoticeEditor({ state, update, context, notify, navigate, notice, setNot
   };
   const openPreview=()=>{try{const id=crypto.randomUUID();saveNoticePreview(localStorage,id,noticeRef.current,servicePhone||'');window.open(`${location.pathname}#${previewBase||'/notice-preview/'}${id}`,'_blank','noopener');}catch{notify('预览暂时无法打开，请检查浏览器存储空间');}};
   const [confirmedContent,setConfirmedContent]=useState('');
-  const confirmationContent=JSON.stringify([servicePhone,notice.id,notice.customerId,notice.deceasedId,notice.name,notice.age,notice.date,notice.ceremonyDate,notice.location,notice.text,notice.portrait,notice.template]);
+  const confirmationContent=JSON.stringify([servicePhone,notice.id,notice.customerId,notice.deceasedId,notice.name,notice.age,notice.date,notice.ceremonyDate,notice.location,notice.text,notice.portrait,notice.template,notice.musicId,notice.artPhotos]);
   const familyConfirmed=confirmedContent===confirmationContent;
   const customers = visibleCustomers(state, context.staff);
   const selectedCustomer = customers.find(c => c.id === notice.customerId);
@@ -174,9 +184,27 @@ function NoticeEditor({ state, update, context, notify, navigate, notice, setNot
   const selectPerson = (id: string) => {
     if (!id) { setNotice({...notice, deceasedId: undefined, portrait: undefined, portraitRecordId: undefined, name: '', age: ''}); return; }
     if ((notice.portrait || notice.name) && !confirm('切换逝者将带入对应姓名和已确认遗照，请核对讣告正文。继续？')) return;
-    try { setNotice(bindNotice(state, context.staff, notice, notice.customerId || '', id)); } catch(error) { notify((error as Error).message); }
+    try { setNotice(bindNotice(state, context.staff, {...notice,artPhotos:undefined,ageCalculated:undefined}, notice.customerId || '', id)); } catch(error) { notify((error as Error).message); }
   };
   const field = (key: keyof Notice, label: string, type = 'text') => { const value=String(notice[key]||''); const hint=key==='date'?(value?`已选：${value.split('-').map((v,i)=>i===1?String(Number(v))+'月':i===2?String(Number(v))+'日':v+'年').join('')}`:''):key==='ceremonyDate'?(value?`已选：${value.slice(0,10).split('-').map((v,i)=>i===1?String(Number(v))+'月':i===2?String(Number(v))+'日':v+'年').join('')} ${value.slice(11,16)}（24小时制）`:''):''; return <label className="field" data-notice-field={key}><span>{label}</span><input lang="zh-CN" aria-label={label} type={type} value={value} onChange={e => setNotice({ ...notice, [key]: e.target.value })} />{hint&&<small className="date-format-hint">{hint}</small>}</label>; };
+  if(previewBase) return <Wizard key={notice.id} notice={notice} change={setNotice} back={back}
+    customerControls={<>
+      <select aria-label="关联客户" disabled={portraitBusy||taskSubjectLocked} value={notice.customerId||''} onChange={e=>{
+        try{
+          const next=selectNoticeCustomer(state,context.staff,notice,e.target.value);
+          if(!notice.customerId&&!next.deceasedId){setNotice({...notice,customerId:e.target.value});return}
+          if((notice.name||notice.portrait||notice.artPhotos?.length)&&!confirm('切换客户将替换当前逝者资料与照片，继续？'))return;
+          setNotice({...next,artPhotos:undefined,ageCalculated:undefined});
+        }catch(error){notify((error as Error).message)}
+      }}><option value="">关联客户（选填）</option>{customers.map(c=><option key={c.id} value={c.id}>{c.name} {c.phone}</option>)}</select>
+      {(selectedCustomer?.deceased?.length||0)>1&&<select aria-label="关联逝者" disabled={portraitBusy||taskSubjectLocked} value={notice.deceasedId||''} onChange={e=>selectPerson(e.target.value)}>{selectedCustomer?.deceased?.map(d=><option key={d.id} value={d.id}>{d.name}</option>)}</select>}
+    </>}
+    portraitControl={<NoticePortrait compact value={notice.portrait} onChange={portrait => setNotice({ ...notice, portrait, portraitRecordId:undefined })} onBusyChange={setPortraitBusy} onAI={selectedCustomer?()=>{if(!hasStaffModule(state,context.staff,'restoration'))return notify('请联系本店主账号开通照片修复权限');if(noticeAiBusy)return notify('讣告文案生成中，请稍候再保存或发布');if(confirm('保存当前讣告为草稿并前往照片修复？已发布讣告会撤下。'))saveWhileReady(false,true);}:undefined}/>}
+    profile={selectedDeceased?.agentProfile} original={notice.portrait}
+    busy={portraitBusy} phone={servicePhone||''} staffId={context.staff.id} update={update}
+    existing={state.notices.some(n=>n.id===notice.id)} confirmed={familyConfirmed}
+    confirmContent={ok=>setConfirmedContent(ok?confirmationContent:'')}
+    save={publish=>saveWhileReady(publish,false,publish&&familyConfirmed)}/>;
   return <div className="panel ct-editor task-editor">
     <header className="app-page-header notice-ref-editor-heading">
       <button className="app-back" aria-label="返回上一页" onClick={()=>{if(confirm('离开编辑？未保存内容将丢失。'))back()}}><ArrowLeft size={22}/></button>
@@ -214,7 +242,7 @@ export function PublicNoticePage({ state, noticeId, update, context, notify }: P
   const share = async () => { if (!notice) return; try { await navigator.clipboard.writeText(`${location.origin}${location.pathname}#/notice/${noticeId}`); notify('公开链接已复制；仅当前浏览器示例数据可见'); } catch { notify('复制失败，请复制地址栏链接'); } };
   if (!notice || !agency) return <div className="ct-public invalid-public"><img className="invalid-illustration" src="/reference-art/invalid-illustration-source.png" alt="内容暂不可查看"/><h1>内容暂不可查看</h1><p>该内容可能已撤回或更新，<br/>请通过原分享渠道联系服务人员。</p></div>;
   if(wreathPage.open)return <NoticeWreathPage state={state} agencyId={agency.id} qr={agency.qr} phone={state.staff.find(st=>st.id===state.customers.find(c=>c.id===notice.customerId)?.ownerId&&st.agencyId===agency.id&&st.enabled)?.phone||agency.phone} onBack={wreathPage.back}/>;
-  return <div className={`ct-page ct-public notice-template-${notice.template || 'simple'}`}><div className="section-head"><button className="text-btn" onClick={share}>复制分享链接</button></div><NoticeScreen><NoticeTemplate notice={notice} phone={noticeServicePhone(state,notice)} region={agency.region} onContact={visit} onWreath={wreathPage.enter}/></NoticeScreen></div>;
+  return <div className={`ct-page ct-public notice-template-${notice.template || 'simple'}`}><div className="section-head"><button className="text-btn" onClick={share}>复制分享链接</button></div><MusicControl id={notice.musicId}/><NoticeScreen><NoticeTemplate {...artDisplay(notice.artPhotos)} notice={notice} phone={noticeServicePhone(state,notice)} region={agency.region} onContact={visit} onWreath={wreathPage.enter}/></NoticeScreen></div>;
 }
 function ProductCard({ product }: { product: Product; key?: string }) { return <div className="ct-product"><div className="ct-product-icon">{product.name.slice(0, 1)}</div><div><strong>{product.name}</strong><div className="muted">{product.description || product.unit} · {money(product.price)}</div></div></div>; }
 

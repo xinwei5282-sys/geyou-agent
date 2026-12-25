@@ -1,0 +1,209 @@
+.gs.gs-merchant {
+  max-width: 1220px;
+  background: #f7f7f3;
+  padding-inline: clamp(14px, 3vw, 36px);
+}
+.mo-shop,
+.mo-toggle,
+.mo-product,
+.mo-empty,
+.mo .gs-cats button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.mo-shop {
+  justify-content: space-between;
+}
+.mo-shop span {
+  font-weight: 600;
+}
+.mo .gs-search {
+  border: 1px solid #e5e6df;
+  max-width: 490px;
+}
+.mo .gs-cats {
+  margin: 16px 0 0;
+  gap: 24px;
+}
+.mo .gs-cats small {
+  padding: 0 5px;
+  background: #e5ebe7;
+  border-radius: 6px;
+  color: #345d52;
+}
+.mo-table {
+  background: white;
+  border-radius: 14px;
+  margin-top: 14px;
+  overflow: hidden;
+  border: 1px solid #e2e7df;
+}
+.mo .mo-row {
+  display: grid;
+  grid-template-columns: 1.55fr 2fr 1.1fr 1fr 0.85fr 62px;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  text-align: left;
+  padding: 16px 20px;
+  font-size: 14px;
+  color: #263832;
+}
+.mo .mo-head {
+  background: #edf1ec;
+  color: #596b62;
+  padding-block: 13px;
+}
+.mo-record + .mo-record {
+  border-top: 1px solid #e7ebe5;
+}
+.mo-row small {
+  display: block;
+  margin-top: 3px;
+}
+.mo-product img {
+  width: 50px;
+  height: 50px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+.mo .mo-price {
+  font-size: 16px;
+}
+.mo-status {
+  color: #627069;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.mo-status[data-stage="待接单"] {
+  color: #a04f16;
+  font-weight: bold;
+}
+.mo-status[data-stage="已接单"],
+.mo-toggle {
+  color: var(--ink);
+  font-weight: 600;
+}
+.mo-row[aria-expanded="true"],
+.mo-row:hover {
+  background: #f5f8f5;
+}
+.mo-row[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+.mo-detail {
+  border-top: 1px dashed #d9e0d7;
+}
+.mo-detail section {
+  max-width: 620px;
+  margin: auto;
+}
+.mo-detail img {
+  max-width: 68px;
+}
+.mo-detail button:last-child {
+  margin: auto;
+}
+.mo-empty {
+  flex-direction: column;
+  padding: 64px 16px;
+  color: #65736b;
+}
+.mo-empty p {
+  margin: 0;
+}
+.mo-more {
+  margin: 14px auto;
+}
+@media (min-width: 901px) {
+  .gs.gs-merchant {
+    padding-top: 16px;
+  }
+  .gs-merchant header {
+    font-size: 24px;
+  }
+  .mo {
+    position: relative;
+  }
+  .mo .gs-search {
+    position: absolute;
+    right: 0;
+    top: -60px;
+    margin: 0;
+    width: 360px;
+  }
+  .mo-shop {
+    justify-content: flex-start;
+  }
+}
+@media (max-width: 900px) {
+  .mo-table {
+    background: none;
+    border: none;
+  }
+  .mo-record {
+    background: white;
+    border-radius: 14px;
+    margin-bottom: 12px;
+  }
+  .mo .mo-head {
+    display: none;
+  }
+  .mo .mo-row {
+    grid-template-columns: 1fr auto;
+    grid-template-areas: "id status" "product amount" "contact toggle";
+    gap: 12px 8px;
+    padding: 15px;
+  }
+  .mo-id {
+    grid-area: id;
+    font-size: 12px;
+    color: #637067;
+  }
+  .mo-id small {
+    font-size: 12px;
+  }
+  .mo-product {
+    grid-area: product;
+    font-weight: 600;
+  }
+  .mo-product small {
+    font-weight: 400;
+  }
+  .mo-price {
+    grid-area: amount;
+    text-align: right;
+  }
+  .mo-contact {
+    grid-area: contact;
+  }
+  .mo-contact small {
+    display: inline;
+    margin-left: 8px;
+  }
+  .mo-status {
+    grid-area: status;
+    text-align: right;
+  }
+  .mo-toggle {
+    grid-area: toggle;
+    justify-self: end;
+  }
+  .mo .gs-cats {
+    gap: 16px;
+  }
+  .mo .gs-cats button {
+    font-size: 14px;
+    gap: 4px;
+  }
+  .mo .gs-cats small {
+    font-size: 12px;
+  }
+}
+@media (max-width: 500px) {
+  .mo .gs-cats { justify-content: space-between; gap: 0; }
+  .mo .gs-cats button { flex-direction: column; gap: 3px; font-size: 13px; padding: 3px 0 6px; }
+  .mo .gs-cats small { min-width: 21px; }
+  .mo-record { border: 1px solid #e2e7df; }
+}

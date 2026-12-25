@@ -12,6 +12,7 @@ import type {AppState,PageProps} from './types';
 import {agentRoute} from './agentRoutes';
 import './agent-theme.css';
 
+const Storefront=lazy(()=>import('./Storefront'));
 const AgentMobile=lazy(()=>import('./AgentMobile').then(m=>({default:m.AgentMobile})));
 
 const STORAGE='geyou-prototype-v1';
@@ -65,6 +66,14 @@ function AgentWorkspace(){
  if(route.startsWith('/notice-preview/'))return <NoticePreviewPage previewId={route.split('/')[2]}/>;
  if(route.startsWith('/agent/notice-preview/'))return <AgentMobile {...props} route={route} onLogout={logout} storageError={storageError}/>;
  if(route.startsWith('/notice/'))return <div className="geyou-app public-layout"><main className="public-main"><PublicNoticePage {...props} noticeId={route.split('/')[2]}/></main></div>;
+ // 顾客入口按店铺展示，商家订单入口仍需登录。
+ const shop=route.match(/^\/agent\/store\/([^/]+)(?:\/(.*))?$/);
+ if(shop){
+  const owner=state.agencies.find(a=>a.id===shop[1]&&a.access?.enabled!==false);
+  return owner?<Storefront key={owner.id} state={state} owner={owner} page={shop[2]||''} navigate={navigate}/>:<p role="alert">店铺暂未营业</p>;
+ }
  if(!signedIn)return <LoginPage state={stored} onLogin={session=>{sessionStorage.setItem(SESSION_KEY,JSON.stringify(session));setLogin(session)}}/>;
+ if(route==="/agent/store")return <Storefront key={"shop-"+agency.id} state={state} owner={agency} page="" internal navigate={navigate} update={staff.canManageProducts?update:undefined}/>;
+ if(route==="/agent/store-orders")return <Storefront key={"manage-"+agency.id} state={state} owner={agency} page="manage" merchant navigate={navigate}/>;
  return <><AgentMobile {...props} route={route} onLogout={logout} storageError={storageError}/>{toast&&<div className="toast" role="status">{toast}</div>}</>;
 }

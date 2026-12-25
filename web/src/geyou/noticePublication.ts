@@ -18,6 +18,9 @@ export function prepareNoticePublication(state:AppState, staff:Staff, notice:Not
 // A pending schedule review must never keep serving the old ceremony details.
 export function isPublicNotice(state:AppState,notice:Notice):boolean {
  if(notice.status!=='已发布'||!notice.familyConfirmedAt||!notice.familyConfirmedBy||notice.scheduleReview)return false;
+ // 独立讣告无客户日程，仍须确认、机构有效且创建人有权发布。
+ if(notice.independent&&!notice.customerId&&!notice.deceasedId&&!notice.portraitRecordId)
+   return state.agencies.some(a=>a.id===notice.agencyId&&a.access?.enabled!==false)&&state.staff.some(st=>st.agencyId===notice.agencyId&&st.id===notice.familyConfirmedBy&&st.enabled!==false);
  const customer=state.customers.find(c=>c.id===notice.customerId&&c.agencyId===notice.agencyId),person=customer?.deceased?.find(d=>d.id===notice.deceasedId);
  if(!person||state.agencies.find(a=>a.id===notice.agencyId)?.access?.enabled===false)return false;
  if(person.service?.activeNoticeId&&person.service.activeNoticeId!==notice.id)return false;

@@ -1,0 +1,607 @@
+.nw-shell {
+  height: 100dvh;
+  width: 100%;
+  grid-template-columns: minmax(0, 1fr);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  background: #faf8f4;
+  color: var(--agent-text);
+  font: 15px/1.55 -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif;
+}
+.nw-shell * {
+  box-sizing: border-box;
+}
+.nw-top,
+.nw-bottom {
+  background: #faf8f4;
+  box-shadow: 0 1px 0 var(--agent-edge);
+}
+.nw-top {
+  padding-top: env(safe-area-inset-top);
+  z-index: 1;
+}
+.nw-top nav,
+.nw-scroll,
+.nw-bottom {
+  margin: auto;
+  width: 100%;
+  padding-inline: 16px;
+}
+.nw-shell .nw-scroll > section > h2,
+.nw-shell summary,
+.nw-bottom,
+.nw-phone,
+.nw-phone > div,
+.nw-top nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.nw-shell button:where(:not(.na-strip button)) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  color: var(--agent-gold);
+  background: none;
+  cursor: pointer;
+  padding: 0;
+  gap: 4px;
+  font: 500 14px/1.4 system-ui;
+  min-height: 40px;
+}
+.nw-shell button:disabled {
+  opacity: 0.52;
+  cursor: default;
+}
+.nw-top nav {
+  padding-bottom: 9px;
+  justify-content: space-between;
+  gap: 0;
+}
+.nw-top nav button {
+  flex: 1;
+  white-space: nowrap;
+  font-size: 13px !important;
+}
+.nw-top nav button:disabled {
+  color: var(--agent-muted);
+  opacity: 1;
+}
+.nw-top nav button[aria-current] {
+  font-weight: 700;
+}
+.nw-top i,
+.nw-styles i {
+  display: grid;
+  place-items: center;
+  background: #eee9e1;
+  border-radius: 50%;
+  width: 21px;
+  height: 21px;
+  font: 600 12px system-ui;
+}
+.nw-top [aria-current] i,
+.nw-styles i {
+  color: white;
+  background: var(--agent-gold);
+}
+.nw-scroll {
+  margin: 0 auto;
+  height: 100%;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 8px 8px 22px;
+}
+.nw-scroll > section,
+.nw-phone {
+  background: var(--agent-paper);
+  border-radius: var(--agent-radius);
+  border: 1px solid var(--agent-edge);
+  padding: 16px;
+  margin: 0 0 16px;
+}
+.nw-scroll > .nw-customer {
+  padding: 12px 13px;
+}
+.nw-shell .nw-scroll > section > h2,
+.nw-shell summary {
+  font: 600 19px/1.45 'Songti SC', serif;
+  margin: 0 0 14px;
+}
+.nw-shell summary {
+  margin: 0;
+  cursor: pointer;
+  list-style: none;
+}
+.nw-shell summary::-webkit-details-marker {
+  display: none;
+}
+.nw-shell summary svg,
+.nw-shell .nw-phone strong,
+.nw-shell .nw-phone span {
+  margin-left: auto;
+}
+.nw-shell details[open] svg {
+  transform: rotate(180deg);
+}
+.nw-shell small,
+.nw-bottom > span {
+  color: var(--agent-muted);
+  font: 400 12px/1.6 system-ui;
+}
+.nw-scroll label:not(.notice-photo-target) {
+  display: grid;
+  gap: 5px;
+  font-size: 14px;
+  color: var(--agent-text);
+  min-width: 0;
+}
+.nw-scroll label + label,
+.nw-scroll details > label,
+.nw-scroll details > .nw-pair,
+.nw-person .nw-pair,
+.nw-scroll .na-editor {
+  margin-top: 12px;
+}
+.nw-scroll .nw-pair label {
+  margin: 0;
+}
+.nw-shell input:not([type='checkbox'], [type='file']),
+.nw-shell select,
+.nw-shell textarea {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  padding: 9px 10px;
+  border: 1px solid var(--agent-edge);
+  border-radius: 8px;
+  background: var(--agent-paper);
+  color: var(--agent-text);
+  font: 400 15px/1.6 system-ui;
+  min-height: 44px;
+  margin: 0;
+  outline-color: var(--agent-green);
+}
+.nw-shell input::placeholder,
+.nw-shell textarea::placeholder {
+  color: #897e70;
+}
+.nw-shell input[type='file'] {
+  display: none;
+}
+.nw-shell textarea {
+  resize: vertical;
+  line-height: 1.75;
+}
+.nw-shell .service-customer-select span,
+.nw-photo small {
+  display: none;
+}
+.nw-shell .service-customer-select select {
+  border: 0;
+  padding-inline: 0;
+  font-size: 16px;
+}
+.nw-person,
+.nw-pair,
+.nw-styles {
+  display: grid;
+  grid-template-columns: 90px minmax(0, 1fr);
+  gap: 14px;
+}
+.nw-pair {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+}
+.nw-person .notice-portrait {
+  display: block;
+  border: none;
+  background: none;
+  margin: 0;
+  padding: 0;
+}
+.nw-photo .notice-ref-portrait-empty,
+.nw-photo .notice-photo-target {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  height: 140px;
+  border: 1px dashed #cbbb9f;
+  border-radius: 9px;
+  overflow: hidden;
+  background: #faf7f1;
+  gap: 8px;
+  color: #82694a;
+  font-size: 13px;
+}
+.nw-photo .notice-photo-target img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.nw-photo .notice-photo-links {
+  display: flex;
+  gap: 4px;
+  justify-content: space-between;
+}
+.nw-photo .notice-photo-links button {
+  font-size: 12px !important;
+}
+
+.nw-phone {
+  flex-wrap: wrap;
+  font-size: 14px;
+}
+.nw-phone > div {
+  width: 100%;
+}
+.nw-phone > div button {
+  flex: none;
+  min-width: 44px;
+}
+.nw-phone span {
+  color: var(--agent-gold);
+  font-size: 13px;
+}
+.nw-shell small[role='alert'] {
+  color: #ae4225;
+}
+.nw-shell [data-error='true'] input,
+.nw-shell [data-error='true'] select {
+  border-color: #b05039;
+}
+.nw-styles {
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.nw-styles button {
+  flex-direction: column;
+  font-size: 13px !important;
+}
+.nw-styles button span {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4/5;
+  max-height: 175px;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  background: center/cover;
+  font: 600 17px/1.4 'Songti SC', serif;
+  letter-spacing: 0.18em;
+  color: #433d35;
+  padding-top: 26%;
+}
+.nw-styles button[aria-pressed='true'] span {
+  border-color: var(--agent-gold);
+}
+.nw-styles i {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+}
+.nw-styles .solemn {
+  background-image: url('./assets/notice-solemn-v3.png');
+}
+.nw-styles .warm {
+  background-image: url('./assets/notice-warm-v2.png');
+}
+.nw-styles .nature {
+  background-image: url('./assets/notice-magnolia-gpt-v1.png');
+}
+.nw-shell button.nw-write {
+  width: 100%;
+  background: #f6ecdd;
+  border-radius: 9px;
+  margin: 10px 0 6px;
+  min-height: 44px;
+}
+.nw-sample {
+  margin-top: 14px;
+  background: #faf7f1;
+  border-radius: 9px;
+  padding: 12px;
+}
+.nw-sample p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.nw-bottom {
+  justify-content: space-between;
+}
+.nw-shell .geyou-app.nw-paper {
+  display: block;
+  min-height: 0;
+  margin-bottom: 12px;
+  background: transparent;
+}
+.nw-shell .nw-paper .notice-design {
+  box-sizing: border-box;
+}
+.nw-shell label.nw-confirm {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.nw-confirm input {
+  width: 19px;
+  height: 19px;
+  accent-color: var(--agent-gold);
+}
+.nw-bottom {
+  padding-block: 11px calc(11px + env(safe-area-inset-bottom));
+  margin: 0 auto;
+  box-shadow: 0 -1px var(--agent-edge);
+}
+.nw-bottom > button:first-child {
+  flex: 1;
+}
+.nw-shell button.nw-main {
+  background: var(--agent-gold);
+  color: white;
+  border-radius: var(--agent-radius);
+  min-height: 46px;
+  flex: 1.7;
+  font-size: 16px;
+}
+.nw-bottom span {
+  flex: 1.2;
+}
+@media (max-width: 365px) {
+  .nw-top nav,
+  .nw-scroll,
+  .nw-bottom {
+    padding-inline: 10px;
+  }
+  .nw-scroll > section {
+    padding: 12px;
+  }
+  .nw-person {
+    grid-template-columns: 78px minmax(0, 1fr);
+    gap: 9px;
+  }
+  .nw-shell input:not([type='checkbox'], [type='file']),
+  .nw-shell select {
+    font-size: 14px;
+    padding-inline: 5px;
+  }
+  .nw-top nav button {
+    font-size: 12px !important;
+  }
+}
+
+.nw-photo .notice-ref-portrait-empty {
+  color: #928676;
+  background: #fbf9f6;
+  border-color: #d9cfc0;
+}
+
+.nw-shell .nw-scroll label:has([aria-invalid='true']) {
+  align-content: start;
+}
+.nw-scroll > .nw-customer .service-customer-select {
+  gap: 0;
+}
+.nw-shell .nw-top nav button[aria-current] {
+  color: var(--agent-green);
+}
+.nw-shell .nw-top nav button[aria-current] i {
+  background: var(--agent-green);
+}
+.nw-shell .nw-top nav button + button {
+  position: relative;
+}
+.nw-shell .nw-top nav button + button:before {
+  content: '';
+  position: absolute;
+  left: -6px;
+  width: 12px;
+  height: 1px;
+  background: var(--agent-edge);
+}
+.nw-draft {
+  font-size: 13px;
+  color: var(--agent-muted);
+  text-align: center;
+  margin: 0 0 10px;
+}
+
+/* 沿用一条龙共用工作区的自适应宽度和标题，表单在顶部和操作栏之间滚动。 */
+.geyou-app.quality-app.agent-service-shell.agent-refined
+  > .agent-service-frame
+  > .main-content:has(> .nw-host) {
+  padding: 0 !important;
+}
+.nw-top {
+  padding-inline: 18px;
+  box-shadow: none;
+}
+.nw-top nav {
+  padding-inline: 0;
+}
+.nw-shell .nw-customer select[aria-label='关联客户'] {
+  padding: 10px 12px;
+  border: 1px solid var(--agent-edge);
+  border-radius: var(--agent-radius);
+}
+.nw-shell .nw-photo :is(.notice-photo-target, .notice-ref-portrait-empty) {
+  background: #faf5eb;
+  border: 1px dashed #cbb699;
+  color: var(--agent-gold);
+}
+.nw-shell .nw-bottom {
+  padding-inline: 20px;
+  background: var(--agent-paper);
+}
+.nw-shell .nw-bottom:has(> span) {
+  flex-direction: column;
+  gap: 5px;
+}
+/* 主按钮跟随代理端共享样式，未确认时保留清晰的文字对比。 */
+.nw-shell .nw-bottom .nw-main {
+  min-height: 50px;
+}
+.nw-shell .nw-bottom:has(> span) .nw-main {
+  width: 100%;
+  flex: none;
+}
+/* 覆盖全站 quality-app 对 primary 的强制配色，包括触屏点击后的 hover。 */
+.agent-refined .nw-shell .nw-bottom button.nw-main.agent-primary:not(:disabled) {
+  background: var(--agent-gold) !important;
+  color: white !important;
+}
+.agent-refined .nw-shell .nw-bottom button.nw-main.agent-primary:disabled {
+  background: #e9e3da !important;
+  color: var(--agent-muted) !important;
+  opacity: 1;
+}
+.nw-shell .nw-top nav button:not(:disabled) {
+  color: var(--agent-green);
+}
+.nw-shell .nw-top nav button:not(:disabled):not([aria-current]) i {
+  background: #e6efe7;
+}
+.nw-shell .nw-scroll > section > h2,
+.nw-shell summary {
+  color: var(--agent-text);
+}
+.nw-shell .nw-scroll .nw-customer label.field {
+  margin: 0;
+}
+.nw-shell .nw-scroll .nw-customer select {
+  margin: 0;
+}
+.nw-shell .nw-paper .notice-design-person h2 {
+  display: block;
+  text-align: center;
+}
+/* 隐藏浏览器地区格式的空值提示，聚焦后仍使用原生选择器。 */
+.nw-date {
+  display: grid;
+  min-width: 0;
+  align-items: center;
+}
+.nw-date > * {
+  grid-area: 1/1;
+}
+.nw-date > span {
+  pointer-events: none;
+  padding-left: 11px;
+  font-size: 14px;
+  color: #897e70;
+  z-index: 1;
+}
+.nw-date:focus-within > span {
+  visibility: hidden;
+}
+.nw-shell .nw-date input:not(:focus):has(+ span) {
+  color: transparent !important;
+}
+body:has(.nw-host) .na-sheet {
+  width: min(100%, 640px);
+}
+.nw-shell .nw-person .nw-photo .notice-portrait-compact {
+  margin: 0 !important;
+  padding: 0 !important;
+  width: 100% !important;
+  border: none !important;
+}
+.nw-shell .nw-person .nw-photo .notice-photo-links button {
+  padding: 0 !important;
+  min-width: 0 !important;
+  white-space: nowrap;
+  font-size: 12px !important;
+}
+
+/* 左列的照片和添加入口保持相邻，右列字段报错时也不拉开间距。 */
+.nw-subject .nw-person {
+  row-gap: 0;
+  align-items: start;
+}
+.nw-subject .nw-photo + div {
+  grid-area: 1/2/3/3;
+}
+.nw-subject .na-editor {
+  display: contents;
+}
+.nw-subject .na-label {
+  grid-area: 2/1;
+  align-self: start;
+}
+.nw-shell .nw-subject .na-link {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 0;
+  border: 1px solid #d9ba8b;
+  border-radius: 10px;
+  background: #f8ead2;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--agent-gold);
+}
+.nw-shell .nw-subject .na-link svg {
+  width: 17px;
+  height: 17px;
+  stroke-width: 2.4;
+}
+.nw-shell .nw-subject .na-link:active:not(:disabled) {
+  background: #f0dbb7;
+}
+.nw-subject .na-strip {
+  grid-column: 1/-1;
+  min-width: 0;
+  margin-top: 6px;
+}
+
+.nw-shell .nw-photo button.na-cover,
+.nw-shell .na-alternates button {
+  position: relative;
+  padding: 0;
+  border: none;
+  overflow: hidden;
+}
+.nw-shell .nw-photo button.na-cover {
+  width: 100%;
+}
+.nw-shell .na-cover span,
+.nw-shell .na-alternates button span {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 12px 0 5px;
+  background: linear-gradient(transparent, #20170dc9);
+  color: white;
+  text-align: center;
+  font-size: 12px;
+}
+.nw-shell .nw-subject .na-alternates {
+  margin-top: 12px;
+}
+.nw-shell .nw-top .na-banner{width:100%;padding:0 16px;background:#f8ead2;color:#794a1e;gap:6px}
+.nw-shell .na-banner span{margin-right:auto}
+.nw-shell .na-link.working,.nw-shell .na-banner.working{color:#224f3d;background:#e7efe9;border-color:#cdded3;font-size:13px}
+.na-spin{animation:na-loading 1.3s linear infinite}
+@keyframes na-loading{to{transform:rotate(360deg)}}
+.nw-shell .na-done{display:flex;align-items:center;justify-content:space-between;padding:3px 16px;background:#e7efe9}
+.nw-shell .na-done button{color:#224f3d;gap:8px}
+.na-done img{width:28px;height:36px;object-fit:cover;border-radius:4px}
+.nw-shell {
+  --agent-text:#302c25;--agent-paper:#fffdf9;--agent-edge:#e8dfd2;--agent-radius:14px;
+  --agent-gold:#895925;--agent-green:#224f3d;--agent-muted:#796e60;
+  position:fixed;inset:0;z-index:30;max-width:640px;margin:auto;
+}
+.nw-heading {display:grid;grid-template-columns:74px 1fr 74px;align-items:center;text-align:center;padding:8px}
+.nw-heading strong {font:600 19px 'Songti SC',serif}
+.nw-shell .nw-heading button:first-child {justify-content:flex-start;padding-left:12px;color:var(--agent-green)}
+.nw-shell .nw-scroll .nw-customer select {width:100%}
+.nw-shell .nw-paper .notice-design,.geyou-app .notice-design:is(.notice-design-solemn,.notice-design-warm,.notice-design-nature) {background-position:center;background-size:100% 100%}
+.geyou-app .notice-design.notice-design-solemn {background-image:url('./assets/notice-solemn-v3.png')}
+.geyou-app .notice-design.notice-design-warm {background-image:url('./assets/notice-warm-v2.png')}
+.geyou-app .notice-design.notice-design-nature {background-image:url('./assets/notice-magnolia-gpt-v1.png')}

@@ -1,0 +1,89 @@
+.na-editor,.na-gallery{grid-column:1/-1;min-width:0;max-width:100%;color:#493a2c;text-align:left}
+.na-editor{grid-row:4}
+.na-label,.na-strip,.na-sheet>div>header,.na-row,.na-sheet button,.na-grid span{display:flex;align-items:center;gap:8px}
+.na-strip{overflow-x:auto;gap:10px;scroll-snap-type:x proximity}
+.na-strip button,.na-sheet button{font:inherit;background:transparent;color:inherit;cursor:pointer;border:none;padding:0}
+.na-strip button,.na-sheet .na-strip button{flex:0 0 74px;height:88px;border-radius:8px;overflow:hidden;scroll-snap-align:start}
+.na-strip img,.na-grid img{width:100%;height:100%;display:block;object-fit:cover}
+.na-gallery{padding:14px 0}
+.na-gallery strong{display:block;font:600 17px/2 serif;text-align:center;margin-bottom:6px}
+.na-gallery .na-strip button,.na-sheet .na-gallery .na-strip button{flex-basis:31%;height:auto;aspect-ratio:3/4}
+.na-gallery .na-strip button:only-child{margin:auto;flex-basis:70%}
+body:has(.na-sheet[open]){overflow:hidden}
+.na-sheet{width:min(100%,480px);max-width:100%;max-height:92dvh;box-sizing:border-box;margin:auto auto 0;border:0;padding:0;background:#fffdf9;color:#372f26;border-radius:20px 20px 0 0;overscroll-behavior:contain;font:15px/1.5 system-ui}
+.na-sheet::backdrop{background:#241d1666}
+.na-sheet>div{padding:0 18px calc(18px + env(safe-area-inset-bottom))}
+.na-sheet>div>header,.na-row{justify-content:space-between}
+.na-sheet>div>header{position:sticky;top:0;background:#fffdf9;z-index:2;padding:9px 0;font-size:18px}
+.na-sheet button{justify-content:center;min-height:44px;min-width:40px}
+.na-sheet button:disabled{opacity:.45}
+.na-sheet .na-option{width:100%;padding:13px;gap:12px;text-align:left;border:1px solid #e8dfd2;border-radius:12px;background:white}
+.na-option span{flex:1;font-weight:600;font-size:16px}
+.na-option small{display:block;margin-top:4px}
+.na-option svg:first-child{color:#8b5d29;background:#f7efe3;padding:11px;box-sizing:content-box;border-radius:12px}
+.na-option svg:last-child{color:#998979;width:17px}
+.na-row{margin-top:14px}
+.na-row .na-primary{width:auto}
+.na-large img{width:100%;height:60dvh;object-fit:contain}
+.na-sheet .notice-preview-page{padding:0;min-height:0}
+.na-sheet [role=alert]{color:#9c342b}
+.na-sheet .geyou-app.na-paper{display:block;min-height:0;width:100%;background:none}
+.na-sheet .na-paper .notice-design-heading{position:static;background:none;padding:0}
+.na-sheet .na-paper .notice-design{box-sizing:border-box}
+.na-gallery .na-strip:has(button:nth-child(2):last-child){justify-content:center}
+.na-sheet small,.na-sheet p{font:13px/1.6 system-ui;color:#796958}
+.na-make{margin-top:20px;border-top:1px solid #e8dfd2;padding-top:17px}
+.na-make h3,.na-source,.na-caption{display:flex;align-items:center;gap:8px;margin:0 0 12px;font-size:16px;font-weight:600}
+.na-make h3 svg,.na-make button:not(.na-primary,.na-grid button){color:#895925}
+.na-make small{display:block}
+.na-sheet .na-pick{width:100%;border:1px dashed #ccab7f;background:#faf5eb;border-radius:12px;padding:20px 4px;flex-direction:column;font-weight:600}
+.na-pick small{margin-top:4px}
+.na-source{font-size:15px;gap:12px}
+.na-source img{width:48px;height:58px;object-fit:cover;border-radius:7px}
+.na-source span{flex:1}
+.na-source button{font-size:14px}
+.na-sheet .na-restore{margin:-12px 0 0 auto;font-size:14px}
+.na-caption{font-size:15px;margin:16px 0 10px}
+.na-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.na-grid button{position:relative;flex-direction:column;gap:0;border-radius:9px;overflow:hidden;background:#f5f0e9;font-size:14px}
+.na-grid button[aria-pressed=true]{outline:2px solid #895925;background:#895925;color:white}
+.na-grid span{height:32px}
+.na-grid img{height:auto;aspect-ratio:3/4}
+.na-grid i{position:absolute;right:4px;top:5px;width:17px;height:17px;border-radius:50%;border:1px solid white;background:#392f2540;display:grid;place-items:center}
+.na-grid [aria-pressed=true] i{background:#895925}
+.na-make .na-primary{background:#895925;color:white;border-radius:12px;width:100%;min-height:48px;margin-top:20px;font-weight:600}
+.na-make .na-primary:disabled{background:#e9e3da;color:#70614f;opacity:1}
+.na-sheet .na-action,.na-sheet .na-other{width:100%;font-weight:600;min-height:46px;border-radius:12px}
+.na-sheet .na-action{background:#895925;color:white}
+.na-sheet .na-other{color:#895925;margin-top:4px}
+.na-sheet progress{display:block;width:100%;accent-color:#895925}
+.na-sheet .na-make .na-source{width:100%;justify-content:flex-start;gap:8px;padding:8px 12px;background:#f8f3eb;border-radius:10px;color:#392f25;text-align:left;margin:0}
+.na-source strong,.na-source svg,.na-caption button{font-size:14px;font-weight:500;color:#895925}
+.na-source img{width:38px;height:46px}
+.na-make .na-caption{margin:3px 0}
+.na-caption button{margin-left:auto}
+.na-make .na-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.na-grid button img{height:clamp(110px,21dvh,220px);object-position:50% 23%;aspect-ratio:auto}
+.na-grid button span{position:absolute;inset:auto 0 0;justify-content:center;background:linear-gradient(transparent,#21170dba);color:white;padding-top:15px;height:38px;box-sizing:border-box;padding-bottom:8px;font-weight:600}
+.na-grid button i{top:8px;right:8px;width:20px;height:20px}
+.na-grid button[aria-pressed=true] i{background:#895925}
+.na-make .na-primary{position:sticky;bottom:env(safe-area-inset-bottom);margin-top:14px}
+.na-make .na-restore{margin:0 0 0 auto}
+.na-sheet:has(.na-make) .na-option{padding:8px 12px}
+.na-sheet:has(.na-make) .na-option small{margin:0}
+.na-make{margin-top:12px;padding-top:12px}
+.na-make h3{margin-bottom:9px}
+.na-grid button img{height:clamp(112px,calc(46dvh - 192px),222px)}
+.na-grid button:nth-child(4) img{object-position:50% 6%}
+.na-grid button:nth-child(3) img{object-position:50% 30%}
+.na-make .na-primary{position:static}
+@media(max-height:740px){
+  .na-sheet:has(.na-make)>div>header{padding:4px 0}
+  .na-sheet:has(.na-make) .na-option svg:first-child{padding:8px}
+  .na-make .na-primary{margin-top:10px}
+}
+.na-sheet .na-estimate{margin:10px 0 0;text-align:center;font-size:12px}
+.na-make .na-caption{min-height:36px}
+.na-grid button:not([aria-pressed=true]) i{display:none}
+.na-make .na-primary{margin-top:8px}
+.na-grid button img{height:clamp(100px,calc(46dvh - 202px),222px)}

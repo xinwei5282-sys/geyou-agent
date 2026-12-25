@@ -133,7 +133,7 @@ export function selectedPortrait(person:Deceased):{image:string;recordId:string}
 }
 export function canAccessNotice(s:AppState,staff:Staff,notice:Notice):boolean {
  try {const current=actor(s,staff,'content');if(notice.agencyId!==current.agencyId)return false;
- if(!notice.customerId&&!notice.deceasedId)return true; // Legacy unbound notices remain available to the original agency.
+ if(!notice.customerId&&!notice.deceasedId)return !notice.independent||notice.serviceStaffId===current.id; // Legacy unbound notices remain available to the original agency.
  memorialDeceased(s,current,notice.customerId||'',notice.deceasedId||'');return true;
  }catch{return false;}
 }

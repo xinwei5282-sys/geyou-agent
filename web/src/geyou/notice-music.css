@@ -1,0 +1,38 @@
+.nw-shell button.nm-field {
+  width:100%; margin-top:16px; padding-top:14px; border-top:1px solid #ece5da;
+  gap:7px; text-align:left; color:#895925;
+}
+.nm-field strong {font-size:16px;color:var(--agent-text);white-space:nowrap}
+.nm-field span {margin-left:auto;text-align:right;min-width:0}
+.na-sheet .nm-list button {
+  width:100%;padding:12px 10px;gap:12px;text-align:left;border-radius:12px;
+  margin:3px 0;min-height:56px;line-height:1.4;
+}
+.nm-list span {flex:1;font-weight:500}
+.nm-list small {display:block;color:#746a5d;font-size:13px;margin-top:3px}
+.nm-list i,.nm-list b {display:grid;place-items:center;border-radius:50%;color:#916332}
+.nm-list i {width:36px;height:36px;background:#f5efe5}
+.nm-list b {width:18px;height:18px;border:1px solid #cec5b9}
+.na-sheet .nm-list [aria-pressed=true] {color:#21513e;background:#eff5ef}
+.nm-list [aria-pressed=true] b {background:#24563f;color:white;border-color:transparent}
+.nm-list [aria-pressed=true] i {background:#dfece1;color:#24563f}
+.nm-bar {position:sticky;top:0;z-index:3;margin:0 auto 10px;width:100%;max-width:480px}
+.nm-bar button[type=button] {
+  display:flex;align-items:center;justify-content:flex-start;gap:8px;width:100%;min-height:44px;
+  color:#895925;background:#fffdf9;border:1px solid #e8dfd2;border-radius:12px;
+  padding:8px 12px;cursor:pointer;font:500 14px/1.4 system-ui;text-align:left;
+}
+.nm-bar span {flex:1;color:#40392f}
+.nm-bar strong {white-space:nowrap;font-weight:500}
+
+.geyou-app:is(.nw-paper,.na-paper) {position:relative}
+.geyou-app:is(.nw-paper,.na-paper) button.nm-sound {
+  position:absolute;top:16px;right:16px;z-index:4;display:grid;place-items:center;
+  width:44px;height:44px;padding:0;border:1px solid #87683f38;border-radius:50%;
+  background:#fffdf9eb;color:#785327;box-shadow:0 2px 6px #47372012;cursor:pointer;
+}
+.geyou-app button.nm-sound:active {transform:scale(.94)}
+@keyframes nm-turn {to {transform:rotate(360deg)}}
+@media (prefers-reduced-motion:no-preference) {
+  .nm-sound .nm-spinning {animation:nm-turn 6s linear infinite;transform-origin:center}
+}
