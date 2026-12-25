@@ -123,16 +123,13 @@
   .gs-merchant header {
     font-size: 24px;
   }
+  /* 搜索框与店名同排，避免遮挡标题栏的复制店铺链接。 */
   .mo {
-    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0,1fr) 360px;
   }
-  .mo .gs-search {
-    position: absolute;
-    right: 0;
-    top: -60px;
-    margin: 0;
-    width: 360px;
-  }
+  .mo > :not(.gs-search,.mo-shop) {grid-column:1/-1}
+  .mo .gs-search {margin:0;width:100%}
   .mo-shop {
     justify-content: flex-start;
   }
