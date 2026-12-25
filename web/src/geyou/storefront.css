@@ -262,3 +262,7 @@
  .gs article strong small{display:none}
  .gs article b{font-size:14px;padding-inline:8px}
 }
+.gs header .gs-name {min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.gs header .gs-share {margin-left:auto;white-space:nowrap;font-size:14px;color:#235c4c;font-weight:500;min-height:44px}
+.gs header button {flex-shrink:0}
+@media(max-width:360px){.gs.gs-merchant header{font-size:15px;gap:4px}.gs header .gs-share{font-size:13px}}

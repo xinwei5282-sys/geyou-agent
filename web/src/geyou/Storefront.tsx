@@ -1,8 +1,6 @@
-import {storePicture} from "./storePicture";
+import {StoreImage} from "./StoreImage";
 import MerchantOrders from "./MerchantOrders";
 import {House,UsersRound,UserRound} from "lucide-react";
-import type {PageProps} from "./types";
-import {isStoreProduct} from "./model";
 import { useEffect, useState } from "react";
 import {
   ArrowLeft,
@@ -24,6 +22,7 @@ type Line = {
   name: string;
   price: number;
   picture: string;
+  category?: string;
   qty: number;
 };
 export type Order = {
@@ -41,7 +40,7 @@ const total = (lines: Line[]) =>
   money(lines.reduce((sum, l) => sum + l.price * l.qty, 0));
 function picture(p: Product) {
   const src = p.images?.[0] || p.image;
-  if (src) return storePicture(src);
+  if (src) return src;
   const art =
     p.category === "寿衣"
       ? "clothes"
@@ -56,18 +55,17 @@ export default function Storefront({
   state,
   owner,
   page,
-  internal=false, update,
+  internal=false,
   merchant = false,
   navigate,
 }: {
   state: AppState;
   owner: Agency;
   page: string;
-  internal?:boolean; update?:PageProps["update"];
+  internal?:boolean;
   merchant?: boolean;
   navigate: (url: string) => void;
 }) {
-  const [manage,setManage]=useState(false);
   const root = "/agent/store/" + owner.id;
   const go = (next = "") => navigate(root + (next ? "/" + next : ""));
   const key = "geyou-store-v1:" + owner.id;
@@ -117,6 +115,7 @@ export default function Storefront({
       name: p.name,
       price: p.price,
       picture: picture(p),
+      category:p.category,
       qty: data.cart[p.id],
     }));
   const count = lines.reduce((n, l) => n + l.qty, 0);
@@ -167,7 +166,7 @@ export default function Storefront({
     ["orders", "我的订单", ClipboardList],
   ] as const;
   const title = merchant
-    ? "商城订单"
+    ? "商城订单（PC端）"
     : page === "cart"
     ? "购物车"
     : page === "checkout"
@@ -186,7 +185,7 @@ export default function Storefront({
   function items(rows: Line[], edit = false) {
     return rows.map((l) => (
       <div className="gs-line" key={l.id}>
-        <img src={storePicture(l.picture)} alt="" />
+        <StoreImage src={l.picture} category={l.category}/>
         <div>
           <b>{l.name}</b>
           <div className="gs-row">
@@ -267,6 +266,13 @@ export default function Storefront({
       </section>
     );
   }
+  // 分享链接始终指向本店的顾客入口，避免复制商家管理路由或地址栏中的临时参数。
+  async function shareShop(){
+    const url=new URL(location.pathname,location.origin);
+    url.hash=root;
+    try {await navigator.clipboard.writeText(url.href);tell("已复制店铺链接")}
+    catch {window.prompt("复制店铺链接",url.href)}
+  }
   return (
     <main className={merchant?"gs gs-merchant":"gs"}>
       <header>
@@ -286,52 +292,25 @@ export default function Storefront({
           </>
         ) : (
           <>
-            <img src="./reference-art/brand-lotus.png" alt="" />
-            {owner.name}
+            <StoreImage src="./reference-art/brand-lotus.png" alt="" />
+            <span className="gs-name">{owner.name}</span>
             {internal&&<button aria-label="购物车" onClick={()=>go("cart")}><ShoppingCart/>{count||''}</button>}
           </>
         )}
+        {(merchant||internal)&&<button className="gs-share" onClick={shareShop}>复制店铺链接</button>}
       </header>
       {page==="cart"&&Object.keys(data.cart).filter(id=>!products.some(p=>p.id===id)).map(id=><section key={id}>商品已下架 <button onClick={()=>change(id,0)}>移除</button></section>)}
       {merchant ? (
         <>
-          <section>
-            <div className="gs-row">
-              <button onClick={() => go()}>预览店铺</button>
-              <button
-                onClick={async () => {
-                  const url = location.href.split("#")[0] + "#" + root;
-                  try {
-                    await navigator.clipboard.writeText(url);
-                    tell("已复制店铺链接");
-                  } catch {
-                    window.prompt("复制店铺链接", url);
-                  }
-                }}
-              >
-                复制店铺链接
-              </button>
-            </div>
-          </section>
           <MerchantOrders orders={data.orders} shop={owner.name} receipt={receipt}/>
         </>
       ) : !page ? (
         <>
-          <img
+          <StoreImage
             className="gs-banner"
             src="./reference-art/shop-draft/banner.png"
             alt="专业服务，安心选择"
           />
-          {internal&&<section className="gs-row">
-            {update&&<button onClick={()=>setManage(!manage)}>{manage?'返回商城':'商品管理'}</button>}
-            <a href={'#'+root} target="_blank" rel="noopener">顾客视角</a>
-            <button onClick={async()=>{const url=location.href.split('#')[0]+'#'+root;try{await navigator.clipboard.writeText(url);tell('已复制店铺链接')}catch{window.prompt('复制店铺链接',url)}}}>复制店铺链接</button>
-          </section>}
-          {manage&&update&&<section><h2>商品管理</h2>
-            {state.products.filter(p=>p.agencyId===owner.id&&isStoreProduct(p)).map(p=><div className="gs-row" key={p.id}>
-              <span>{p.name} · {money(p.price)}</span>
-              {p.masterId||p.source==='平台商品'?<small>平台商品</small>:<button onClick={()=>update(s=>({...s,products:s.products.map(x=>x.agencyId===owner.id&&x.id===p.id?{...x,enabled:!x.enabled}:x)}))}>{p.enabled?'下架':'上架'}</button>}
-            </div>)}</section>}
           <label className="gs-search">
             <Search size={19} />
             <input
@@ -356,7 +335,7 @@ export default function Storefront({
             {list.map((p) => (
               <article key={p.id}>
                 <button onClick={() => go("item/" + p.id)}>
-                  <img src={picture(p)} alt="" />
+                  <StoreImage src={picture(p)} category={p.category}/>
                   <b>{p.name}</b>
                 </button>
                 <div className="gs-row">
@@ -378,7 +357,7 @@ export default function Storefront({
         </>
       ) : detail ? (
         <>
-          <img className="gs-photo" src={picture(detail)} alt={detail.name} />
+          <StoreImage category={detail.category} className="gs-photo" src={picture(detail)} alt={detail.name} />
           <section>
             <strong>
               {money(detail.price)} / {detail.unit}
@@ -473,7 +452,7 @@ export default function Storefront({
       {internal&&<footer>
         <button onClick={()=>navigate('/agent')}><House/>首页</button>
         <button onClick={()=>navigate('/agent/customers')}><UsersRound/>客户</button>
-        <button aria-current="page" onClick={()=>setManage(false)}><Store/>商城</button>
+        <button aria-current="page" onClick={()=>window.scrollTo(0,0)}><Store/>商城</button>
         <button onClick={()=>navigate('/agent/me')}><UserRound/>我的</button>
       </footer>}
       {!merchant && !internal && ["", "cart", "orders"].includes(page) && (

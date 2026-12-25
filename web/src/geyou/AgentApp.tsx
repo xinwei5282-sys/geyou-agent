@@ -73,7 +73,7 @@ function AgentWorkspace(){
   return owner?<Storefront key={owner.id} state={state} owner={owner} page={shop[2]||''} navigate={navigate}/>:<p role="alert">店铺暂未营业</p>;
  }
  if(!signedIn)return <LoginPage state={stored} onLogin={session=>{sessionStorage.setItem(SESSION_KEY,JSON.stringify(session));setLogin(session)}}/>;
- if(route==="/agent/store")return <Storefront key={"shop-"+agency.id} state={state} owner={agency} page="" internal navigate={navigate} update={staff.canManageProducts?update:undefined}/>;
+ if(route==="/agent/store")return <Storefront key={"shop-"+agency.id} state={state} owner={agency} page="" internal navigate={navigate}/>;
  if(route==="/agent/store-orders")return <Storefront key={"manage-"+agency.id} state={state} owner={agency} page="manage" merchant navigate={navigate}/>;
  return <><AgentMobile {...props} route={route} onLogout={logout} storageError={storageError}/>{toast&&<div className="toast" role="status">{toast}</div>}</>;
 }
